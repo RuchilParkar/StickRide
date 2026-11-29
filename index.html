@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>STICKRIDE — 2D Motorcycle &amp; Motorsport Physics Game</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Background animated canvas used on Menu / Sub-screens -->
+    <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Main Gameplay Canvas -->
+    <canvas id="game-canvas" class="game-canvas hidden"></canvas>
+
+    <!-- Notification Toast -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- =========================================================
+         SCREEN 1: MAIN MENU
+         ========================================================= -->
+    <section id="screen-menu" class="screen screen-active" aria-label="Main Menu">
+      <div class="menu-shell">
+        <header class="menu-top-bar">
+          <div class="stat-pill" title="Total Coins">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span class="stat-label">COINS</span>
+            <strong id="menu-total-coins" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill" title="Best Distance">
+            <span class="stat-badge">BEST</span>
+            <strong id="menu-best-distance" class="stat-value">0 m</strong>
+          </div>
+          <div class="stat-pill" title="Selected Vehicle">
+            <span class="stat-badge">GARAGE</span>
+            <strong id="menu-selected-bike" class="stat-value">100cc Commuter Bike</strong>
+          </div>
+        </header>
+
+        <main class="menu-hero">
+          <div class="brand-tag">MINIMALIST SILHOUETTE PHYSICS</div>
+          <h1 class="game-title">STICK<span>RIDE</span></h1>
+          <p class="game-subtitle">Master momentum, balance every landing, and conquer six extreme trails.</p>
+
+          <div class="menu-selection-summary">
+            <div class="summary-chip">
+              <span>MAP</span>
+              <strong id="menu-current-map">Green Valley</strong>
+            </div>
+            <div class="summary-chip">
+              <span>DIFFICULTY</span>
+              <strong id="menu-current-diff">Normal (1.0x)</strong>
+            </div>
+          </div>
+
+          <nav class="menu-actions" aria-label="Primary Navigation">
+            <button id="btn-menu-play" class="btn btn-primary btn-xl" type="button">
+              <span class="btn-icon">▶</span> PLAY NOW
+            </button>
+            <div class="menu-secondary-grid">
+              <button id="btn-menu-maps" class="btn btn-secondary" type="button">
+                MAPS
+              </button>
+              <button id="btn-menu-difficulty" class="btn btn-secondary" type="button">
+                DIFFICULTY
+              </button>
+              <button id="btn-menu-garage" class="btn btn-secondary" type="button">
+                GARAGE
+              </button>
+              <button id="btn-menu-settings" class="btn btn-secondary" type="button">
+                SETTINGS
+              </button>
+            </div>
+          </nav>
+
+          <aside id="menu-controller-panel" class="controller-tutorial-card" aria-label="Controller Tutorial">
+            <div class="controller-tutorial-head">
+              <strong>GAME CONTROLLER READY</strong>
+              <span id="menu-controller-badge" class="ctrl-badge ctrl-badge-off">DISCONNECTED</span>
+            </div>
+            <div id="menu-controller-name" class="controller-device-name">Connect Xbox, PlayStation, or USB/Bluetooth gamepad</div>
+            <div class="controller-tutorial-grid">
+              <span><b>LS / D-Pad</b> Steer &amp; Lean</span>
+              <span><b>RT / R2</b> Analog Gas</span>
+              <span><b>LT / L2</b> Analog Brake</span>
+              <span><b>A / ✕</b> Nitro Boost</span>
+              <span><b>B / ○</b> Pause / Resume</span>
+              <span><b>X / □</b> Jump &bull; <b>Y / △</b> Stunt Pop</span>
+            </div>
+          </aside>
+        </main>
+
+        <footer class="menu-footer">
+          <div class="controls-hint">
+            <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Brake &amp; Throttle</span>
+            <span><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> Lean</span>
+            <span><kbd>SHIFT</kbd> Nitro</span>
+            <span><kbd>SPACE</kbd> Jump</span>
+            <span><kbd>ESC</kbd> Pause</span>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: MAP SELECTION
+         ========================================================= -->
+    <section id="screen-maps" class="screen" aria-label="Map Selection">
+      <div class="panel-shell">
+        <header class="panel-header">
+          <button id="btn-maps-back" class="btn btn-ghost" type="button">← Back</button>
+          <div class="panel-title-group">
+            <h2>SELECT TRAIL</h2>
+            <p>Each world features distinct terrain, hazards, atmosphere, and physics.</p>
+          </div>
+          <div class="stat-pill">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <strong id="maps-total-coins" class="stat-value">0</strong>
+          </div>
+        </header>
+
+        <div id="maps-grid" class="maps-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: DIFFICULTY SELECTION
+         ========================================================= -->
+    <section id="screen-difficulty" class="screen" aria-label="Difficulty Selection">
+      <div class="panel-shell panel-narrow">
+        <header class="panel-header">
+          <button id="btn-diff-back" class="btn btn-ghost" type="button">← Back</button>
+          <div class="panel-title-group">
+            <h2>DIFFICULTY</h2>
+            <p>Adjust terrain intensity, speed progression, crash tolerance, and coin rewards.</p>
+          </div>
+          <div class="header-spacer"></div>
+        </header>
+
+        <div id="difficulty-grid" class="difficulty-grid"></div>
+
+        <div class="panel-footer-actions">
+          <button id="btn-diff-play" class="btn btn-primary btn-lg" type="button">▶ RIDE NOW</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: BIKE GARAGE
+         ========================================================= -->
+    <section id="screen-garage" class="screen" aria-label="Bike Garage">
+      <div class="panel-shell">
+        <header class="panel-header">
+          <button id="btn-garage-back" class="btn btn-ghost" type="button">← Back</button>
+          <div class="panel-title-group">
+            <h2>MOTORCYCLE SHOWROOM</h2>
+            <p>Unlock Starter, Mid-Tier, and High-Tier motorcycles or 4-wheel Cars.</p>
+          </div>
+          <div class="stat-pill">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <strong id="garage-total-coins" class="stat-value">0</strong>
+          </div>
+        </header>
+
+        <div id="garage-main-tabs" class="garage-main-tabs" role="tablist" aria-label="Garage Sections">
+          <button class="garage-main-tab active" data-garage-tab="bikes" type="button" role="tab" aria-selected="true">BIKES</button>
+          <button class="garage-main-tab" data-garage-tab="rider" type="button" role="tab" aria-selected="false">RIDER</button>
+          <button class="garage-main-tab" data-garage-tab="upgrades" type="button" role="tab" aria-selected="false">UPGRADES</button>
+        </div>
+
+        <!-- TAB 1: BIKES -->
+        <div id="garage-panel-bikes" class="garage-panel">
+          <div id="garage-tabs" class="garage-tabs" role="tablist" aria-label="Showroom Tiers"></div>
+
+          <div class="garage-layout">
+            <div class="garage-showcase card">
+              <div class="showcase-header">
+                <div>
+                  <div class="showcase-badges">
+                    <span id="garage-detail-engine" class="type-badge">100CC SINGLE</span>
+                    <span id="garage-detail-type" class="type-badge">STARTER MOTORCYCLE</span>
+                    <span id="garage-detail-status" class="status-badge">OWNED</span>
+                  </div>
+                  <h3 id="garage-detail-name">100cc Commuter Bike</h3>
+                </div>
+                <div id="garage-detail-price" class="price-tag">FREE</div>
+              </div>
+
+              <div class="showcase-canvas-wrap">
+                <canvas id="garage-preview-canvas" width="520" height="230"></canvas>
+              </div>
+
+              <p id="garage-detail-desc" class="showcase-desc"></p>
+
+              <div class="stats-list">
+                <div class="stat-row">
+                  <span>Speed</span>
+                  <div class="stat-bar"><div id="stat-speed" class="stat-fill"></div></div>
+                  <strong id="stat-speed-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Acceleration</span>
+                  <div class="stat-bar"><div id="stat-accel" class="stat-fill"></div></div>
+                  <strong id="stat-accel-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Handling</span>
+                  <div class="stat-bar"><div id="stat-handling" class="stat-fill"></div></div>
+                  <strong id="stat-handling-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Stability</span>
+                  <div class="stat-bar"><div id="stat-stability" class="stat-fill"></div></div>
+                  <strong id="stat-stability-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Braking</span>
+                  <div class="stat-bar"><div id="stat-braking" class="stat-fill"></div></div>
+                  <strong id="stat-braking-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Suspension</span>
+                  <div class="stat-bar"><div id="stat-suspension" class="stat-fill"></div></div>
+                  <strong id="stat-suspension-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Weight</span>
+                  <div class="stat-bar"><div id="stat-weight" class="stat-fill"></div></div>
+                  <strong id="stat-weight-val">0</strong>
+                </div>
+                <div class="stat-row">
+                  <span>Air Control</span>
+                  <div class="stat-bar"><div id="stat-air" class="stat-fill"></div></div>
+                  <strong id="stat-air-val">0</strong>
+                </div>
+              </div>
+
+              <div class="showcase-actions">
+                <button id="btn-garage-action" class="btn btn-primary btn-lg" type="button">EQUIPPED</button>
+                <button id="btn-garage-ride" class="btn btn-secondary btn-lg" type="button">▶ RIDE NOW</button>
+              </div>
+            </div>
+
+            <div id="garage-list" class="garage-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RIDER CUSTOMIZATION -->
+        <div id="garage-panel-rider" class="garage-panel hidden">
+          <div class="rider-layout">
+            <div class="card rider-preview-card">
+              <div class="showcase-header">
+                <div>
+                  <span class="type-badge">LIVE RIDER</span>
+                  <h3>CHARACTER STUDIO</h3>
+                </div>
+              </div>
+              <div class="showcase-canvas-wrap">
+                <canvas id="rider-preview-canvas" width="320" height="240"></canvas>
+              </div>
+              <p class="showcase-desc">Your customized rider appears on your motorcycle in gameplay, crashes, and the main menu.</p>
+              <div id="rider-active-summary" class="rider-active-summary"></div>
+            </div>
+            <div id="rider-custom-categories" class="rider-custom-categories"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: UPGRADES -->
+        <div id="garage-panel-upgrades" class="garage-panel hidden">
+          <div class="card upgrades-header-card">
+            <div>
+              <span id="upgrades-bike-badge" class="type-badge">EQUIPPED BIKE</span>
+              <h3 id="upgrades-bike-name">100cc Commuter Bike</h3>
+              <p id="upgrades-bike-note" class="showcase-desc">Upgrade performance parts up to Level 5.</p>
+            </div>
+            <button id="btn-upgrades-ride" class="btn btn-primary" type="button">▶ RIDE NOW</button>
+          </div>
+          <div id="garage-upgrades" class="garage-upgrades-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: GAMEPLAY HUD & MOBILE CONTROLS
+         ========================================================= -->
+    <section id="screen-gameplay" class="screen screen-hud" aria-label="Gameplay">
+      <div class="hud-top">
+        <div class="hud-group hud-left">
+          <div class="hud-brand" aria-hidden="true">STICK<span>RIDE</span></div>
+          <div class="hud-pill hud-primary">
+            <span class="hud-label">DIST</span>
+            <strong id="hud-distance" class="hud-val">0 m</strong>
+          </div>
+          <div class="hud-pill" title="Coins Collected (Wallet)">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <strong id="hud-run-coins" class="hud-val">0</strong>
+            <span class="hud-subwallet hud-hide-sm">/ <span id="hud-wallet">0</span></span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-gauges">
+          <div class="hud-pill hud-gauge-pill" title="Fuel Level">
+            <span class="hud-label">FUEL</span>
+            <div class="hud-bar"><div id="hud-fuel-fill" class="hud-fuel-fill"></div></div>
+            <strong id="hud-fuel-val" class="hud-val">100%</strong>
+          </div>
+          <div class="hud-pill hud-gauge-pill" title="Nitro Boost (A / Cross or Shift)">
+            <span class="hud-label">NITRO</span>
+            <div class="hud-bar"><div id="hud-nitro-fill" class="hud-nitro-fill"></div></div>
+            <strong id="hud-nitro-val" class="hud-val">100%</strong>
+          </div>
+          <div id="hud-speedometer" class="hud-pill hud-speed-pill" title="Current Speed">
+            <div class="speed-gauge" aria-hidden="true">
+              <div id="hud-speed-needle" class="speed-needle"></div>
+            </div>
+            <strong id="hud-speed-val" class="hud-val">0 km/h</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-center-meta hud-hide-sm">
+            <span id="hud-map-name">Green Hills</span>
+            <span class="dot">•</span>
+            <span id="hud-diff-name">Medium</span>
+          </div>
+          <div id="hud-controller-indicator" class="hud-ctrl-pill hidden" title="Controller Connected">
+            <span class="ctrl-dot"></span>
+            <span id="hud-controller-label">PAD</span>
+          </div>
+          <button id="btn-hud-pause" class="btn btn-hud-pause" type="button" aria-label="Pause Game">
+            ❚❚
+          </button>
+        </div>
+      </div>
+
+      <!-- Trick / Pickup Feed & Low Fuel Warning -->
+      <div id="hud-fuel-warning" class="hud-fuel-warning hidden">LOW FUEL!</div>
+      <div id="hud-pickup-feed" class="hud-pickup-feed" aria-live="polite"></div>
+      <div id="hud-banner" class="hud-banner hidden"></div>
+
+      <!-- Responsive Touch Controls (Mobile / Touch Devices) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+        <div class="touch-cluster touch-left">
+          <button id="touch-brake" class="touch-btn" data-control="brake" type="button" aria-label="Brake">
+            <span>BRAKE</span>
+            <small>◀</small>
+          </button>
+          <button id="touch-accel" class="touch-btn touch-btn-accent" data-control="accel" type="button" aria-label="Accelerate">
+            <span>GAS</span>
+            <small>▶</small>
+          </button>
+        </div>
+
+        <div class="touch-cluster touch-right">
+          <div class="touch-lean-pair">
+            <button id="touch-lean-back" class="touch-btn touch-btn-sm" data-control="leanBack" type="button" aria-label="Lean Backward">
+              <span>↺</span>
+              <small>BACK</small>
+            </button>
+            <button id="touch-lean-fwd" class="touch-btn touch-btn-sm" data-control="leanFwd" type="button" aria-label="Lean Forward">
+              <span>↻</span>
+              <small>FWD</small>
+            </button>
+          </div>
+          <button id="touch-jump" class="touch-btn touch-btn-jump" data-control="jump" type="button" aria-label="Jump">
+            <span>JUMP</span>
+            <small>▲</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 6: PAUSE MENU (OVERLAY)
+         ========================================================= -->
+    <section id="screen-pause" class="screen screen-overlay" aria-label="Pause Menu">
+      <div class="modal-card">
+        <span class="modal-tag">GAME PAUSED</span>
+        <h2>TAKE A BREATHER</h2>
+        <div class="pause-stats">
+          <div><span>Distance</span><strong id="pause-distance">0 m</strong></div>
+          <div><span>Run Coins</span><strong id="pause-coins">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-pause-resume" class="btn btn-primary btn-lg" type="button">▶ RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">↻ RESTART RUN</button>
+          <button id="btn-pause-settings" class="btn btn-secondary" type="button">⚙ SETTINGS</button>
+          <button id="btn-pause-end" class="btn btn-ghost-danger" type="button">FINISH &amp; BANK COINS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 7: CRASH / RESULTS SCREEN
+         ========================================================= -->
+    <section id="screen-results" class="screen screen-overlay" aria-label="Run Results">
+      <div class="modal-card results-card">
+        <span id="results-badge" class="modal-tag modal-tag-crash">WIPEOUT</span>
+        <h2 id="results-title">RUN COMPLETE</h2>
+        <p id="results-reason" class="results-reason">Tough landing!</p>
+
+        <div class="results-grid">
+          <div class="result-item result-highlight">
+            <span>Distance</span>
+            <strong id="res-distance">0 m</strong>
+          </div>
+          <div class="result-item">
+            <span>Best Distance</span>
+            <strong id="res-best">0 m</strong>
+          </div>
+          <div class="result-item result-highlight">
+            <span>Coins Earned</span>
+            <strong id="res-coins-earned">+0</strong>
+          </div>
+          <div class="result-item">
+            <span>Total Wallet</span>
+            <strong id="res-total-coins">0</strong>
+          </div>
+          <div class="result-item">
+            <span>Difficulty Multiplier</span>
+            <strong id="res-multiplier">1.0x</strong>
+          </div>
+          <div class="result-item">
+            <span>Selected Ride</span>
+            <strong id="res-bike">100cc Commuter Bike</strong>
+          </div>
+        </div>
+
+        <div id="res-new-record" class="new-record-banner hidden">★ NEW PERSONAL RECORD! ★</div>
+
+        <div class="modal-actions">
+          <button id="btn-results-retry" class="btn btn-primary btn-lg" type="button">↻ RETRY</button>
+          <div class="modal-row-2">
+            <button id="btn-results-garage" class="btn btn-secondary" type="button">GARAGE</button>
+            <button id="btn-results-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 8: SETTINGS
+         ========================================================= -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="panel-shell panel-narrow">
+        <header class="panel-header">
+          <button id="btn-settings-back" class="btn btn-ghost" type="button">← Back</button>
+          <div class="panel-title-group">
+            <h2>SETTINGS</h2>
+            <p>Audio, controls, achievements, and save management.</p>
+          </div>
+          <div class="header-spacer"></div>
+        </header>
+
+        <div class="settings-stack">
+          <div class="card settings-card">
+            <h3>Audio</h3>
+            <div class="setting-row">
+              <div>
+                <strong>Sound Effects</strong>
+                <p>Engine revving, jumps, coins, and crash impacts.</p>
+              </div>
+              <label class="switch">
+                <input id="setting-sound" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Ambient Synth Music</strong>
+                <p>Minimal atmospheric pulse during menu and rides.</p>
+              </div>
+              <label class="switch">
+                <input id="setting-music" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Master Volume</strong>
+                <p id="setting-volume-label">75%</p>
+              </div>
+              <input id="setting-volume" class="range-input" type="range" min="0" max="100" value="75" />
+            </div>
+          </div>
+
+          <div class="card settings-card" id="controller-settings-card">
+            <div class="setting-row">
+              <div>
+                <h3>Controller Settings</h3>
+                <p id="controller-name" class="controller-device-name">No controller detected</p>
+              </div>
+              <span id="controller-status-badge" class="ctrl-badge ctrl-badge-off">DISCONNECTED</span>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Enable Game Controller</strong>
+                <p>Use Xbox, PlayStation, Bluetooth, or USB controllers alongside keyboard.</p>
+              </div>
+              <label class="switch">
+                <input id="setting-controller-enabled" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Analog Stick Deadzone</strong>
+                <p id="setting-deadzone-label">15%</p>
+              </div>
+              <input id="setting-deadzone" class="range-input" type="range" min="5" max="40" value="15" />
+            </div>
+
+            <div>
+              <div class="mapping-header-row">
+                <strong>Controller Mapping Guide</strong>
+                <button id="btn-reset-controller" class="btn btn-ghost btn-sm" type="button">Reset Default Mapping</button>
+              </div>
+              <div id="controller-mapping-table" class="controls-table"></div>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <h3>Keyboard &amp; Touch Mapping</h3>
+            <div class="controls-table">
+              <div><span>Accelerate</span><strong>→ Right Arrow / D</strong></div>
+              <div><span>Brake / Reverse</span><strong>← Left Arrow / A</strong></div>
+              <div><span>Lean Forward</span><strong>↑ Up Arrow / W</strong></div>
+              <div><span>Lean Backward</span><strong>↓ Down Arrow / S</strong></div>
+              <div><span>Nitro Boost</span><strong>Shift / N</strong></div>
+              <div><span>Jump</span><strong>Spacebar</strong></div>
+              <div><span>Stunt Pop</span><strong>E</strong></div>
+              <div><span>Pause / Resume</span><strong>Esc</strong></div>
+              <div><span>Mobile Touch</span><strong>On-screen throttle, brake, lean &amp; jump</strong></div>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <h3>Achievements (<span id="achievements-count">0/0</span>)</h3>
+            <div id="achievements-list" class="achievements-list"></div>
+          </div>
+
+          <div class="card settings-card danger-zone">
+            <div>
+              <h3>Reset Save Data</h3>
+              <p>Permanently erase coins, unlocked maps, bikes, records, and achievements.</p>
+            </div>
+            <button id="btn-reset-save" class="btn btn-danger" type="button">RESET DATA</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Confirmation Modal for Garage Purchases -->
+    <div id="purchase-modal" class="confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="purchase-modal-title">
+      <div class="modal-card confirm-card">
+        <span class="modal-tag">CONFIRM PURCHASE</span>
+        <h3 id="purchase-modal-title">Confirm Purchase</h3>
+        <p id="purchase-modal-desc">Spend coins to unlock this item?</p>
+        <div class="modal-row-2">
+          <button id="btn-purchase-cancel" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="btn-purchase-confirm" class="btn btn-primary" type="button">Confirm Buy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal for Reset Save -->
+    <div id="confirm-modal" class="confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-card confirm-card">
+        <h3 id="confirm-title">Reset All Progress?</h3>
+        <p>This will clear all coins, purchased bikes, unlocked maps, and best distances from localStorage. This cannot be undone.</p>
+        <div class="modal-row-2">
+          <button id="btn-confirm-cancel" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="btn-confirm-reset" class="btn btn-danger" type="button">Yes, Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (ordered cleanly for both file:// and http:// compatibility) -->
+  <script src="js/data.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/bike.js"></script>
+  <script src="js/rider.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
