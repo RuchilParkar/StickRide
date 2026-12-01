@@ -4,7 +4,7 @@
 
 A 2D motorcycle arcade adventure featuring multiple motorcycles, unique environments, challenging terrain and an evolving gameplay experience.
 
-[![Play Game](https://img.shields.io/badge/PLAY-STICKRIDE-red?style=for-the-badge)](https://YOUR-USERNAME.github.io/STICKRIDE/)
+[![Play Game](https://img.shields.io/badge/PLAY-STICKRIDE-red?style=for-the-badge)](https://stickride.vercel.app/)
 
 ## 🎮 About
 
@@ -44,11 +44,17 @@ Alternatively, use VS Code Live Server.
 
 ## 🌐 Play Online
 
-Coming soon!
+Play directly in your browser: **[https://stickride.vercel.app/](https://stickride.vercel.app/)**
 
 ## 📸 Screenshots
 
-Screenshots coming soon.
+| Main Menu | Gameplay |
+| :---: | :---: |
+| ![StickRide Main Menu](screenshots/menu.jpg) | ![StickRide Gameplay](screenshots/gameplay.jpg) |
+
+| Motorcycle Garage | Trail Selection |
+| :---: | :---: |
+| ![StickRide Garage](screenshots/garage.jpg) | ![StickRide Map Selection](screenshots/maps.jpg) |
 
 ## 📄 License
 
